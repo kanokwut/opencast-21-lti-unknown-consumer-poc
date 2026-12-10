@@ -1,0 +1,13 @@
+# 2026-11-19T10:40:16Z baseline config, PLAINTEXT case added
+[forged-plain] POST /lti -> HTTP 302 location=http://127.0.0.1:8981/ltitools cookies=['JSESSIONID']
+[forged-plain] /info/me.json user='lti:lab-guid:victim-teacher' provider='matterhorn-reference'
+[forged-plain] roles=['COURSE-PHYS101_Instructor', 'COURSE-PHYS101_Learner', 'COURSE-PHYS101_urn:lti:role:ims/lis/Administrator', 'MOODLE_COURSE-PHYS101_Instructor', 'ROLE_ANONYMOUS', 'ROLE_OAUTH_USER', 'ROLE_USER', 'ROLE_USER_LTI_LAB_GUID_VICTIM_TEACHER']
+
+[ctl-guess] POST /lti -> HTTP 403 location=None cookies=['JSESSIONID']
+[ctl-guess] /info/me.json user='anonymous' provider=None
+[ctl-guess] roles=['ROLE_ANONYMOUS']
+
+[ctl-wrong] POST /lti -> HTTP 403 location=None cookies=['JSESSIONID']
+[ctl-wrong] /info/me.json user='anonymous' provider=None
+[ctl-wrong] roles=['ROLE_ANONYMOUS']
+

@@ -1,0 +1,43 @@
+# Opencast 21 allinone lab for the LTI 1.1 unknown-consumer finding.
+# Derived from opencast-docker compose/compose.allinone.h2.yaml (main), with three changes:
+#   - image pinned to quay.io/opencast/allinone:21.0, the affected release
+#   - bound to 127.0.0.1:8981 only
+#   - LTI enabled the documented way, via three mounted config files in ./etc
+name: oc21lti
+
+volumes:
+  opensearch: {}
+  data: {}
+
+services:
+  opensearch:
+    image: opencast/opensearch:3
+    build:
+      dockerfile_inline: |
+        FROM docker.io/opensearchproject/opensearch:3
+        RUN bin/opensearch-plugin install analysis-icu
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: 'true'
+      OPENSEARCH_JAVA_OPTS: -Xms128m -Xmx512m
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+      DISABLE_SECURITY_PLUGIN: 'true'
+    volumes:
+      - opensearch:/usr/share/opensearch/data
+
+  opencast:
+    image: quay.io/opencast/allinone:21.0
+    environment:
+      ORG_OPENCASTPROJECT_SERVER_URL: http://127.0.0.1:8981
+      ORG_OPENCASTPROJECT_DOWNLOAD_URL: http://127.0.0.1:8981/static
+      ORG_OPENCASTPROJECT_SECURITY_ADMIN_USER: admin
+      ORG_OPENCASTPROJECT_SECURITY_ADMIN_PASS: opencast
+      ORG_OPENCASTPROJECT_SECURITY_DIGEST_USER: opencast_system_account
+      ORG_OPENCASTPROJECT_SECURITY_DIGEST_PASS: CHANGE_ME
+      OPENSEARCH_SERVER_HOST: opensearch
+    ports:
+      - "127.0.0.1:8981:8080"
+    volumes:
+      - data:/data
+      - ./etc/mh_default_org.xml:/opencast/etc/security/mh_default_org.xml:ro
+      - ./etc/org.opencastproject.kernel.security.OAuthConsumerDetailsService.cfg:/opencast/etc/org.opencastproject.kernel.security.OAuthConsumerDetailsService.cfg:ro

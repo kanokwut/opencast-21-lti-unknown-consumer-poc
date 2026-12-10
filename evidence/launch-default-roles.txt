@@ -1,0 +1,25 @@
+[ctl-real] consumer_key='moodle-key' hmac_key='Lab-Secret-Known-Only-To-Moodle-7f3a&'
+[ctl-real] POST /lti -> HTTP 302 location=http://127.0.0.1:8981/ltitools cookies=['JSESSIONID']
+[ctl-real] /info/me.json user='lti:lab-guid:victim-teacher' provider='matterhorn-reference'
+[ctl-real] roles=['COURSE-PHYS101_Instructor', 'ROLE_ANONYMOUS', 'ROLE_OAUTH_USER', 'ROLE_USER', 'ROLE_USER_LTI_LAB_GUID_VICTIM_TEACHER']
+
+[ctl-wrong] consumer_key='moodle-key' hmac_key='&'
+[ctl-wrong] POST /lti -> HTTP 403 location=None cookies=['JSESSIONID']
+[ctl-wrong] /info/me.json user='anonymous' provider=None
+[ctl-wrong] roles=['ROLE_ANONYMOUS']
+
+[ctl-guess] consumer_key='attacker-unknown-key' hmac_key='guess&'
+[ctl-guess] POST /lti -> HTTP 403 location=None cookies=['JSESSIONID']
+[ctl-guess] /info/me.json user='anonymous' provider=None
+[ctl-guess] roles=['ROLE_ANONYMOUS']
+
+[forged] consumer_key='attacker-unknown-key' hmac_key='&'
+[forged] POST /lti -> HTTP 302 location=http://127.0.0.1:8981/ltitools cookies=['JSESSIONID']
+[forged] /info/me.json user='lti:lab-guid:victim-teacher' provider='matterhorn-reference'
+[forged] roles=['COURSE-PHYS101_Instructor', 'ROLE_ANONYMOUS', 'ROLE_OAUTH_USER', 'ROLE_USER', 'ROLE_USER_LTI_LAB_GUID_VICTIM_TEACHER']
+
+[forged-nokey] consumer_key=None hmac_key='&'
+[forged-nokey] POST /lti -> HTTP 403 location=None cookies=['JSESSIONID']
+[forged-nokey] /info/me.json user='anonymous' provider=None
+[forged-nokey] roles=['ROLE_ANONYMOUS']
+

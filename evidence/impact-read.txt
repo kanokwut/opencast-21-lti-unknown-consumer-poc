@@ -1,0 +1,98 @@
+# 2026-11-19T10:15:47Z read phase
+# PHYS101 series 7c3678d9-09c7-4edd-a7ed-cce05957b0be, ACL: COURSE-PHYS101_Instructor read+write, nothing else.
+# Lecture 1 = d419446a-fec6-4644-a5b8-6c735d7d518c, Lecture 2 = 90256dee-c12d-4330-8d6e-549e1b61768c. Admin md5 of the published track: e60afbfe319c5381d445c734081c57b6
+
+## A. Anonymous, no session
+-- anonymous: /search/episode.json?sid=PHYS101
+   total=0 []
+-- anonymous: GET recording file (engage-player track of Lecture 1)
+   HTTP 403, 493 bytes, md5 be0d94e2a55b06f638989e783e065701, HTML document, ASCII text
+-- anonymous: GET published dublincore.xml of Lecture 1
+   HTTP 403, title in catalog: 
+-- anonymous: GET /lti-service/<Lecture 1>/metadata
+   HTTP 403 (not JSON: b'<html>\n<head>\n<meta http-equiv="Content-Type" content="text/html;charset=ISO-885')
+-- anonymous: GET /lti-service/jobs?seriesId=PHYS101
+   <html>
+   <head>
+   <meta http-equiv="Content-Type" content="text/html;charset=ISO-8859-1"/>
+   <title>Error 403 Access Denied</title>
+   </head>
+   <body><h2>HTTP ERROR 403 Access Denied</h2>
+   <table>
+   <tr><th>URI:</th><td>/lti-service/jobs</td></tr>
+   <tr><th>STATUS:</th><td>403</td></tr>
+   <tr><th>MESSAGE:</th><td>Access Denied</td></tr>
+   <tr><th>SERVLET:</th><td>/</td></tr>
+   </table>
+   
+   </body>
+   </html>
+      HTTP 403
+-- anonymous: GET /editor/<Lecture 1>/edit.json (EditorServiceImpl requires WRITE on the event)
+   HTTP 403 body: b'<html>\n<head>\n<meta http-equiv="Content-Type" content="text/html;charset=ISO-8859-1"/>\n<title>Error 403 Access Denied</t'
+
+## B. Forged launch: UNKNOWN key, empty secret, context_id=COURSE-PHYS101, roles=Instructor, attacker's own user_id
+   launch key='attacker-unknown-key' hmac_key='&' context_id='COURSE-PHYS101' roles='Instructor' user_id='mallory' guid='evil-guid'
+   POST /lti -> HTTP 302 location=http://127.0.0.1:8981/ltitools
+   JSESSIONID=node0p46rj7b8swnblunhtdjhhcjt498~ROOT#opencast
+   /info/me.json user='lti:evil-guid:mallory' userRole='ROLE_USER_LTI_EVIL_GUID_MALLORY'
+   /info/me.json roles=["COURSE-PHYS101_Instructor", "ROLE_ANONYMOUS", "ROLE_OAUTH_USER", "ROLE_USER", "ROLE_USER_LTI_EVIL_GUID_MALLORY"]
+-- forged-PHYS101: /search/episode.json?sid=PHYS101
+   total=2 ['PHYS101 Lecture 2 (lab)', 'PHYS101 Lecture 1 (lab)']
+-- forged-PHYS101: GET recording file (engage-player track of Lecture 1)
+   HTTP 200, 69624 bytes, md5 e60afbfe319c5381d445c734081c57b6, ISO Media, MP4 Base Media v1 [ISO 14496-
+-- forged-PHYS101: GET published dublincore.xml of Lecture 1
+   HTTP 200, title in catalog: PHYS101 Lecture 1 (lab)
+-- forged-PHYS101: GET /lti-service/<Lecture 1>/metadata
+   HTTP 200 title field: ['PHYS101 Lecture 1 (lab)']
+-- forged-PHYS101: GET /lti-service/jobs?seriesId=PHYS101
+   []   HTTP 200
+-- forged-PHYS101: GET /editor/<Lecture 1>/edit.json (EditorServiceImpl requires WRITE on the event)
+   HTTP 200 edit.json keys: ['chapters', 'date', 'duration', 'local', 'lock_refresh', 'lock_user', 'lock_uuid', 'locking_active'] title: 'PHYS101 Lecture 1 (lab)'
+
+## C. Control: forged launch for a DIFFERENT course, context_id=COURSE-CHEM200, roles=Instructor
+   launch key='attacker-unknown-key' hmac_key='&' context_id='COURSE-CHEM200' roles='Instructor' user_id='mallory2' guid='evil-guid'
+   POST /lti -> HTTP 302 location=http://127.0.0.1:8981/ltitools
+   JSESSIONID=node0y29q4jzkmtg317dvl5xgg0f7a504~ROOT#opencast
+   /info/me.json user='lti:evil-guid:mallory2' userRole='ROLE_USER_LTI_EVIL_GUID_MALLORY2'
+   /info/me.json roles=["COURSE-CHEM200_Instructor", "ROLE_ANONYMOUS", "ROLE_OAUTH_USER", "ROLE_USER", "ROLE_USER_LTI_EVIL_GUID_MALLORY2"]
+-- forged-CHEM200: /search/episode.json?sid=PHYS101
+   total=0 []
+-- forged-CHEM200: GET recording file (engage-player track of Lecture 1)
+   HTTP 403, 493 bytes, md5 be0d94e2a55b06f638989e783e065701, HTML document, ASCII text
+-- forged-CHEM200: GET published dublincore.xml of Lecture 1
+   HTTP 403, title in catalog: 
+-- forged-CHEM200: GET /lti-service/<Lecture 1>/metadata
+   HTTP 404 (not JSON: b'')
+-- forged-CHEM200: GET /lti-service/jobs?seriesId=PHYS101
+   []   HTTP 200
+-- forged-CHEM200: GET /editor/<Lecture 1>/edit.json (EditorServiceImpl requires WRITE on the event)
+   HTTP 404 body: b"Event 'd419446a-fec6-4644-a5b8-6c735d7d518c' not Found"
+
+## D. Control: forged launch, context_id=COURSE-PHYS101, roles=Learner (not in the ACL)
+-- forged-PHYS101-Learner: /search/episode.json?sid=PHYS101
+   total=0 []
+-- forged-PHYS101-Learner: GET recording file (engage-player track of Lecture 1)
+   HTTP 403, 493 bytes, md5 be0d94e2a55b06f638989e783e065701, HTML document, ASCII text
+-- forged-PHYS101-Learner: GET published dublincore.xml of Lecture 1
+   HTTP 403, title in catalog: 
+-- forged-PHYS101-Learner: GET /lti-service/<Lecture 1>/metadata
+   HTTP 404 (not JSON: b'')
+-- forged-PHYS101-Learner: GET /lti-service/jobs?seriesId=PHYS101
+   []   HTTP 200
+-- forged-PHYS101-Learner: GET /editor/<Lecture 1>/edit.json (EditorServiceImpl requires WRITE on the event)
+   HTTP 404 body: b"Event 'd419446a-fec6-4644-a5b8-6c735d7d518c' not Found"
+
+## E. Baseline: the REAL consumer (moodle-key + its secret), context_id=COURSE-PHYS101, roles=Instructor
+-- real-consumer-PHYS101: /search/episode.json?sid=PHYS101
+   total=2 ['PHYS101 Lecture 2 (lab)', 'PHYS101 Lecture 1 (lab)']
+-- real-consumer-PHYS101: GET recording file (engage-player track of Lecture 1)
+   HTTP 200, 69624 bytes, md5 e60afbfe319c5381d445c734081c57b6, ISO Media, MP4 Base Media v1 [ISO 14496-
+-- real-consumer-PHYS101: GET published dublincore.xml of Lecture 1
+   HTTP 200, title in catalog: PHYS101 Lecture 1 (lab)
+-- real-consumer-PHYS101: GET /lti-service/<Lecture 1>/metadata
+   HTTP 200 title field: ['PHYS101 Lecture 1 (lab)']
+-- real-consumer-PHYS101: GET /lti-service/jobs?seriesId=PHYS101
+   []   HTTP 200
+-- real-consumer-PHYS101: GET /editor/<Lecture 1>/edit.json (EditorServiceImpl requires WRITE on the event)
+   HTTP 200 edit.json keys: ['chapters', 'date', 'duration', 'local', 'lock_refresh', 'lock_user', 'lock_uuid', 'locking_active'] title: 'PHYS101 Lecture 1 (lab)'
